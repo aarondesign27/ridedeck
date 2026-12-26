@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RideDeck preview</title>
+<meta name="claude:search" content="RideDeck preview: a CarPlay-style motorcycle display running a simulated ride. Pick one of three saved destinations to see turn-by-turn navigation on a map, speed, arrival time and music controls. Two layouts, a dark dock and a light full-map view. Also known as a bike dashboard or handlebar navigation screen demo.">
+<link rel="stylesheet" href="maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<style>
+/* Preview only: the app is designed for an 844px-wide landscape phone, so scale that stage to fit any window. */
+html{background:#000}
+#app,.panel{inset:0;margin:auto;height:min(100%,460px);max-width:1000px}
+</style>
+</head>
+<body class="dock">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></g></symbol>
+    <symbol id="i-center" viewBox="0 0 24 24"><path d="M12 2l7 19-7-4-7 4z" fill="currentColor"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></g></symbol>
+    <symbol id="i-fuel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M7 7h4v4H7z"/><path d="M14 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></g></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 5v14l-10-7z" fill="currentColor"/><rect x="4" y="5" width="3" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 5v14l10-7z" fill="currentColor"/><rect x="17" y="5" width="3" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4.5" height="16" rx="1.2" fill="currentColor"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <symbol id="t-straight" viewBox="0 0 24 24"><path d="M12 21V4M6 10l6-6 6 6"/></symbol>
+      <symbol id="t-right" viewBox="0 0 24 24"><path d="M7 20v-9a3 3 0 0 1 3-3h8"/><path d="M14 4l4 4-4 4"/></symbol>
+      <symbol id="t-slight" viewBox="0 0 24 24"><path d="M9 21v-6l8-9"/><path d="M10 5h7v7"/></symbol>
+      <symbol id="t-uturn" viewBox="0 0 24 24"><path d="M7 21V9a5 5 0 0 1 10 0v6"/><path d="M13 12l4 4 4-4"/></symbol>
+      <symbol id="t-round" viewBox="0 0 24 24"><circle cx="12" cy="11" r="5"/><path d="M12 22v-6M17 11h1M14 3l3 3-3 3"/></symbol>
+      <symbol id="t-arrive" viewBox="0 0 24 24"><path d="M6 21V4h11l-2 4 2 4H6"/></symbol>
+    </g>
+  </defs>
+</svg>
+
+<div id="app">
+  <div id="mapwrap">
+    <div id="map"></div>
+    <button id="chip" type="button"><span class="dot"></span><span id="chipText">Motorcycle route</span></button>
+    <div id="speed"><div id="speedVal">0</div><div class="unit">km/h</div></div>
+    <div id="trip" hidden>
+      <div><div class="v" id="tripArr">--:--</div><div class="l">arrival</div></div>
+      <div><div class="v" id="tripMin">--</div><div class="l">min</div></div>
+      <div><div class="v" id="tripKm">--</div><div class="l">km</div></div>
+    </div>
+    <div id="toast" hidden></div>    <div id="pin" hidden><span>Dropped pin</span><button id="pinGo" type="button">Go here</button><button id="pinAdd" type="button">Add as stop</button><button id="pinX" type="button" aria-label="Dismiss"><svg width="20" height="20"><use href="#i-x"/></svg></button></div>
+    <div id="picker" hidden><div id="pickOpts"></div><button id="pickGo" type="button">Start</button><button id="pickX" type="button" aria-label="Cancel route"><svg width="22" height="22"><use href="#i-x"/></svg></button></div>
+  </div>
+
+  <nav id="rail" aria-label="Controls">
+    <div id="status">
+      <div id="clock">--:--</div>
+      <div id="link"><svg width="12" height="12"><use href="#i-bt"/></svg><span id="linkText">off</span></div>
+    </div>
+    <div class="btns">
+      <button id="bSearch" type="button" aria-label="Search destination"><svg width="26" height="26"><use href="#i-search"/></svg></button>
+      <button id="bFuel" type="button" aria-label="Closest Shell stations"><svg width="26" height="26"><use href="#i-fuel"/></svg></button>
+      <button id="bCenter" type="button" aria-label="Recenter map" class="on"><svg width="26" height="26"><use href="#i-center"/></svg></button>
+      <button id="bTheme" type="button" aria-label="Switch layout"><svg width="26" height="26"><use href="#i-theme"/></svg></button>
+    </div>
+    <button id="bSettings" type="button" aria-label="Settings"><svg width="24" height="24"><use href="#i-gear"/></svg></button>
+  </nav>
+
+  <section id="turn" aria-label="Next turn">
+    <button id="whereTo" type="button"><svg width="26" height="26"><use href="#i-search"/></svg><span>Where to?</span></button>
+    <div id="turnBody" hidden>
+      <div class="t-top">
+        <div class="t-icon"><svg id="turnIcon" width="34" height="34"><use href="#t-straight"/></svg></div>
+        <div class="t-dist"><span id="turnDist">--</span><span class="u" id="turnUnit">m</span></div>
+        <button id="bEnd" type="button" aria-label="End route"><svg width="20" height="20"><use href="#i-x"/></svg></button>
+      </div>
+      <div id="turnStreet">--</div>
+      <div id="turnThen"><svg id="thenIcon" width="16" height="16"><use href="#t-straight"/></svg><span id="thenText"></span></div>
+    </div>
+  </section>
+
+  <section id="music" aria-label="Now playing">
+    <div class="m-head">
+      <div id="art" aria-hidden="true"><i></i><b></b></div>
+      <div class="m-text"><div id="mTitle">Nothing playing</div><div id="mArtist">Phone not connected</div></div>
+    </div>
+    <div class="m-prog"><div class="bar"><div id="mBar"></div></div><div class="times"><span id="mPos">0:00</span><span id="mDur">0:00</span></div></div>
+    <div class="m-ctl">
+      <button type="button" data-cmd="voldown" aria-label="Volume down"><svg width="20" height="20"><use href="#i-minus"/></svg></button>
+      <button type="button" data-cmd="prev" aria-label="Previous track"><svg width="22" height="22"><use href="#i-prev"/></svg></button>
+      <button type="button" data-cmd="toggle" id="bPlay" aria-label="Play or pause"><svg width="24" height="24"><use id="playUse" href="#i-play"/></svg></button>
+      <button type="button" data-cmd="next" aria-label="Next track"><svg width="22" height="22"><use href="#i-next"/></svg></button>
+      <button type="button" data-cmd="volup" aria-label="Volume up"><svg width="20" height="20"><use href="#i-plus"/></svg></button>
+    </div>
+  </section>
+</div>
+
+<div id="searchPanel" class="panel" hidden>
+  <div class="p-head">
+    <input id="q" type="search" placeholder="Search a place or address" autocomplete="off" aria-label="Destination">
+    <button id="bSearchClose" type="button" aria-label="Close search"><svg width="22" height="22"><use href="#i-x"/></svg></button>
+  </div>
+  <div id="results" class="list"></div>
+</div>
+
+<div id="settingsPanel" class="panel" hidden>
+  <div class="p-head"><h2>Settings</h2><button id="bSettingsClose" type="button" aria-label="Close settings"><svg width="22" height="22"><use href="#i-x"/></svg></button></div>
+  <div class="cols">
+    <div>
+      <h3>Your phone</h3>
+      <p id="linkLong">Not connected.</p>
+      <div id="devices" class="list"></div>
+      <p class="hint">This is a preview with a simulated ride on a saved map area. Bluetooth, GPS and live search only work in the Android app.</p>
+    </div>
+    <div>
+      <h3>Ride</h3>
+      <label class="row"><span>Avoid motorways</span><input id="oHwy" type="checkbox"></label>
+      <label class="row"><span>Avoid toll roads</span><input id="oToll" type="checkbox"></label>
+      <label class="row"><span>Demo ride (simulated GPS)</span><input id="oDemo" type="checkbox"></label>
+      <h3>Layout</h3>
+      <div class="seg"><button type="button" data-layout="dock">Dock (dark)</button><button type="button" data-layout="day">Daylight</button></div>
+      <p class="hint">Map data © OpenStreetMap contributors, tiles by OpenFreeMap / OpenMapTiles. Routing by Valhalla (FOSSGIS), search by Photon.</p>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  function fit() { document.body.style.zoom = Math.min(1.6, Math.max(0.3, window.innerWidth / 844)); }
+  window.addEventListener('resize', fit); document.addEventListener('DOMContentLoaded', fit);
+})();
+</script>
+<script src="maplibre-gl.js"></script>
+<script src="nav.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
